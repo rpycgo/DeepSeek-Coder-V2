@@ -91,11 +91,14 @@ class DeepSeekMoELayer(nn.Module):
 
     def _calculate_load_loss(self, gate_logits):
         importance = gate_logits.sum(dim=0)
-        cv_importance = torch.std(importance) / torch.mean(importance)
+        mean_importance = torch.mean(importance)
+        cv_importance = torch.std(importance) / (mean_importance + 1e-5)
         L_importance = 0.01 * cv_importance.pow(2)
 
-        L_load_placeholder = torch.zeros_like(L_importance)
+        P_i = F.softmax(gate_logits, dim=-1)
 
-        final_loss = L_importance + L_load_placeholder
+        L_load_approx = 0.01 * P_i.pow(2).mean()
+
+        final_loss = L_importance + L_load_approx
 
         return final_loss

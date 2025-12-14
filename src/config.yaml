@@ -10,6 +10,9 @@ hyperparameters:
     n_heads: 24 # 64 for 236B, 24 for 16B
     n_kv_heads: 4 
     dropout_p: 0.0
+  Optimizer:
+    ADAM_BETA1: 0.9
+    ADAM_BETA2: 0.95
   BATCH_SIZE: 4608
   model_dim: 2048 # 8192 for 236B, 2048 for 16B
   n_layers: 28  # 60 for 236B, 28 for 16B

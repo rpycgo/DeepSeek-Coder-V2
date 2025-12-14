@@ -25,6 +25,8 @@ def main():
     K_SHARED = MOE_CONFIG['k_shared']
     D_FF_RATIO = MOE_CONFIG['d_ff_ratio']
 
+    ADAM_BETA1 = HPARAMS['Optimizer']['ADAM_BETA1']
+    ADAM_BETA2 = HPARAMS['Optimizer']['ADAM_BETA2']
     LEARNING_RATE = HPARAMS['LEARNING_RATE']
     WEIGHT_DECAY = HPARAMS['WEIGHT_DECAY']
     WARMUP_STEPS = HPARAMS['WARMUP_STEPS']
@@ -50,6 +52,7 @@ def main():
         k_shared=K_SHARED,
         vocab_size=VOCAB_SIZE,
         d_ff_ratio=D_FF_RATIO,
+        max_seq_len=MAX_SEQUENCE_LENGTH,
     )
 
     print(f'--- DeepSeek MoE Model ({N_LAYERS} Layers, {MODEL_DIM} Dim) ---')
@@ -83,6 +86,9 @@ def main():
         warmup_steps=WARMUP_STEPS,
         fp16=False,
         bf16=True,
+        optim='adamw_torch',
+        adam_beta1=HPARAMS['ADAM_BETA1'],
+        adam_beta2=HPARAMS['ADAM_BETA2'],
     )
 
     trainer = DeepseekTrainer(

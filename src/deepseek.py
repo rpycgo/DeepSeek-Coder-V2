@@ -16,13 +16,14 @@ class DeepSeekMoEModel(nn.Module):
             k_shared,
             vocab_size,
             d_ff_ratio,
+            max_seq_len
             ):
         super().__init__()
 
         self.embedding = nn.Embedding(vocab_size, dim)
 
         self.layers = nn.ModuleList([
-            DeepSeekDecoderBlock(dim, n_heads, n_kv_heads, n_experts, k_active, k_shared, d_ff_ratio)
+            DeepSeekDecoderBlock(dim, n_heads, n_kv_heads, n_experts, k_active, k_shared, d_ff_ratio, max_seq_len)
             for _ in range(num_layers)
         ])
 

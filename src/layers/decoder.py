@@ -16,11 +16,11 @@ class RMSNorm(nn.Module):
         return x * rms * self.weight
 
 class DeepSeekDecoderBlock(nn.Module):
-    def __init__(self, dim, n_heads, n_kv_heads, n_experts, k_active, k_shared, d_ff_ratio):
+    def __init__(self, dim, n_heads, n_kv_heads, n_experts, k_active, k_shared, d_ff_ratio, max_seq_len=4096):
         super().__init__()
 
         self.norm1 = RMSNorm(dim)
-        self.attn = GroupedQueryAttention(dim, n_heads, n_kv_heads)
+        self.attn = GroupedQueryAttention(dim, n_heads, n_kv_heads, max_seq_len)
 
         self.norm2 = RMSNorm(dim)
         self.moe = DeepSeekMoELayer(dim, n_experts, k_active, k_shared, d_ff_ratio)
