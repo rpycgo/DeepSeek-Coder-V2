@@ -1,0 +1,30 @@
+model:
+  model_name: deepseek-ai/DeepSeek-Coder-V2-Lite-Base # deepseek-ai/DeepSeek-Coder-V2-Base for 236B
+hyperparameters:
+  MOE:
+    n_experts: 64
+    k_active: 6
+    k_shared: 2
+    d_ff_ratio: 8/3
+  GQA:
+    n_heads: 24 # 64 for 236B, 24 for 16B
+    n_kv_heads: 4 
+    dropout_p: 0.0
+  BATCH_SIZE: 4608
+  model_dim: 2048 # 8192 for 236B, 2048 for 16B
+  n_layers: 28  # 60 for 236B, 28 for 16B
+  LEARNING_RATE: 3e-4
+  WEIGHT_DECAY: 0.1
+  WARMUP_STEPS: 2000
+  MAX_SEQUENCE_LENGTH: 4096
+  TOTAL_TRAINING_TOKENS: 6_000_000_000_000
+  USE_FIM_TRAINING: True # False for 236B, True for 16B
+  LR_SCHEDULER: cosine
+tokens:
+  fim_rate: 0.5
+  fim_tokens: [
+        "<|fim_begin|>",
+        "<|fim_hole|>",
+        "<|fim_end|>",
+        "<|eos_token|>",
+    ]
