@@ -13,6 +13,7 @@ def main():
     HPARAMS = configs['hyperparameters']
     MOE_CONFIG = HPARAMS['MOE']
     GQA_CONFIG = HPARAMS['GQA']
+    SFT_CONFIG = HPARAMS['SFT']
 
     MODEL_NAME = configs['model']['model_name']
     MODEL_DIM = HPARAMS['model_dim']
@@ -102,6 +103,34 @@ def main():
     )
 
     trainer.train()
+
+    print('Supervised Fine-Tuning (SFT)')
+
+    dummy_sft_data = [
+        {'text': 'Write a python function for quicksort:\n\ndef quicksort(arr):...'},
+    ] * 50
+    sft_dataset = Dataset.from_list(dummy_sft_data)
+
+    sft_args = TrainingArguments(
+        output_dir='./deepseek_sft_output',
+        num_train_epochs=SFT_CONFIG['num_train_epochs'],
+        per_device_train_batch_size=SFT_CONFIG['per_device_train_batch_size'],
+        learning_rate=SFT_CONFIG['learning_rate'],
+        bf16=SFT_CONFIG['bf16'],
+        remove_unused_columns=SFT_CONFIG['remove_unused_columns'],
+        adam_beta1=ADAM_BETA1,
+        adam_beta2=ADAM_BETA2,
+    )
+
+    sft_trainer = DeepseekTrainer(
+        model=model,
+        args=sft_args,
+        train_dataset=sft_dataset,
+        tokenizer=tokenizer,
+        data_collator=data_collator,
+    )
+
+    sft_trainer.train()
 
 
 if __name__ == '__main__':
