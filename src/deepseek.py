@@ -31,7 +31,7 @@ class DeepSeekMoEModel(nn.Module):
 
         self.lm_head = nn.Linear(dim, vocab_size, bias=False)
 
-    def forward(self, input_ids):
+    def forward(self, input_ids, labels=None):
         seq_len = input_ids.size(1)
 
         causal_mask = torch.tril(
@@ -49,5 +49,16 @@ class DeepSeekMoEModel(nn.Module):
         x = self.final_norm(x)
 
         logits = self.lm_head(x)
+
+        if labels is not None:
+            shift_logits = logits[..., :-1, :].contiguous()
+            shift_labels = labels[..., 1:].contiguous()
+
+            loss_fct = nn.CrossEntropyLoss()
+            clm_loss = loss_fct(shift_logits.reshape(-1, shift_logits.size(-1)), shift_labels.reshape(-1))
+
+            total_loss = clm_loss + total_moe_loss
+
+            return (total_loss, logits)
 
         return logits, total_moe_loss

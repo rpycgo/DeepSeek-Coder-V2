@@ -1,10 +1,11 @@
 import torch
 from transformers import AutoTokenizer, TrainingArguments
 from datasets import Dataset
+from trl import PPOConfig
 
 from src.deepseek import DeepSeekMoEModel
 from src.utils import load_config
-from src.trainer import DeepseekTrainer
+from src.trainer import DeepseekTrainer, DeepseekGRPOTrainer
 from src.data.collator import FIMDataCollator
 
 
@@ -14,6 +15,7 @@ def main():
     MOE_CONFIG = HPARAMS['MOE']
     GQA_CONFIG = HPARAMS['GQA']
     SFT_CONFIG = HPARAMS['SFT']
+    GROP_CONFIG = HPARAMS['GRPO']
 
     MODEL_NAME = configs['model']['model_name']
     MODEL_DIM = HPARAMS['model_dim']
@@ -131,6 +133,60 @@ def main():
     )
 
     sft_trainer.train()
+
+    print('Starting Phase 3: GRPO (RLHF)')
+
+    ref_model = DeepSeekMoEModel(
+        num_layers=N_LAYERS,
+        dim=MODEL_DIM,
+        n_heads=N_HEADS,
+        n_kv_heads=N_KV_HEADS,
+        n_experts=N_EXPERTS,
+        k_active=K_ACTIVE,
+        k_shared=K_SHARED,
+        vocab_size=VOCAB_SIZE,
+        d_ff_ratio=D_FF_RATIO,
+        max_seq_len=MAX_SEQUENCE_LENGTH,
+    )
+    ref_model.load_state_dict(model.state_dict())
+
+    for param in ref_model.parameters():
+        param.requires_grad = False
+
+    ppo_config = PPOConfig(
+        learning_rate=GROP_CONFIG['learning_rate'],
+        batch_size=GROP_CONFIG['batch_size'],
+        mini_batch_size=GROP_CONFIG['mini_batch_size'],
+    )
+    ppo_config.init_kl_coef = GROP_CONFIG['init_kl_coef']
+
+    dummy_rl_prompts = [{'query': 'Implement bubble sort in Python.'}] * 10
+
+    ppo_dataset_list = []
+    for prompt in dummy_rl_prompts:
+        query_tensor = tokenizer(
+            prompt,
+            return_tensors='pt',
+            truncation=True,
+            max_length=MAX_SEQUENCE_LENGTH
+        ).input_ids.squeeze()
+
+        ppo_dataset_list.append({'query': query_tensor})
+
+    rl_dataset = Dataset.from_list(ppo_dataset_list)
+
+    ppo_trainer = DeepseekGRPOTrainer(
+        config=ppo_config,
+        model=model,
+        ref_model=ref_model,
+        tokenizer=tokenizer,
+        dataset=rl_dataset,
+        data_collator=lambda x: x,
+    )
+
+    ppo_trainer.train()
+
+    ppo_trainer.save_model("deepseek_grpo_final")
 
 
 if __name__ == '__main__':

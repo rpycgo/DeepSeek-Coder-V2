@@ -20,6 +20,10 @@ hyperparameters:
     init_kl_coef: 0.02
     bf16: True
     remove_unused_columns: False
+  GRPO:
+    ppo_epochs: 4
+    mini_batch_size: 1
+    ppo_clip_range: 0.2
   BATCH_SIZE: 4608
   model_dim: 2048 # 8192 for 236B, 2048 for 16B
   n_layers: 28  # 60 for 236B, 28 for 16B
