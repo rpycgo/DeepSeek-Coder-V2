@@ -75,6 +75,8 @@ def main():
         use_fim_training=USE_FIM_TRAINING,
     )
 
+    print('Pre-training (CLM + MoE)')
+
     training_args = TrainingArguments(
         output_dir='./deepseek_coder_v2_output',
         num_train_epochs=1,
@@ -87,8 +89,8 @@ def main():
         fp16=False,
         bf16=True,
         optim='adamw_torch',
-        adam_beta1=HPARAMS['ADAM_BETA1'],
-        adam_beta2=HPARAMS['ADAM_BETA2'],
+        adam_beta1=ADAM_BETA1,
+        adam_beta2=ADAM_BETA2,
     )
 
     trainer = DeepseekTrainer(
